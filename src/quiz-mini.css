@@ -1,0 +1,120 @@
+/* Mini quiz window: transparent background with an outline. Uses tokens from styles.css. */
+html, body.mini-body { background: transparent !important; height: 100%; }
+
+.mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border: 1.5px solid var(--ink-3);
+  border-radius: 10px;
+  overflow: hidden;
+  /* Halo keeps text readable over whatever is behind the window. */
+  --halo: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  transition: background-color 0.2s var(--ease);
+}
+.mini.solid { background: var(--surface); }
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 12px;
+  -webkit-app-region: drag; /* drag the window by its top bar */
+}
+.mini-progress { flex: 1; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); text-shadow: var(--halo); }
+.mini-btn {
+  -webkit-app-region: no-drag;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-2);
+  text-shadow: var(--halo);
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.mini-btn:hover { background: var(--hover); color: var(--ink); }
+.mini-btn.is-on { color: var(--accent); }
+#mini-bg, #mini-pin { font-size: 11px; }
+
+.mini-body-inner {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 14px 16px;
+  text-shadow: var(--halo);
+}
+.mini-eyebrow { font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+.mini-q { font-size: 14px; font-weight: 500; line-height: 1.4; margin-bottom: 10px; user-select: text; }
+
+.mini-options { display: flex; flex-direction: column; gap: 6px; }
+.mini-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 13px;
+  background: var(--surface); /* answer boxes stay solid even when the window is transparent */
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius);
+  text-shadow: none;
+  transition: border-color 0.15s var(--ease), background-color 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+.mini-option:hover:not(:disabled) { border-color: var(--ink); }
+.mini-option:disabled { cursor: default; }
+.mini-key {
+  width: 20px; height: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  border: 1px solid var(--ink-3);
+  border-radius: 4px;
+}
+.mini-option.right { border-color: var(--good); background: var(--good-soft); }
+.mini-option.right .mini-key { color: var(--good); border-color: var(--good); }
+.mini-option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.mini-option.wrong .mini-key { color: var(--bad); border-color: var(--bad); }
+.mini-option.dim > * { opacity: 0.5; } /* fade the text, not the box */
+
+.mini-feedback { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mini-verdict { font-size: 13px; font-weight: 600; }
+.mini-verdict.right { color: var(--good); }
+.mini-verdict.wrong { color: var(--bad); }
+.mini-note { flex: 1; font-size: 11.5px; color: var(--ink-2); }
+.mini-next {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--ink);
+  border-radius: var(--radius);
+  text-shadow: none;
+}
+.mini-next:hover { opacity: 0.85; }
+.mini-expl { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-2); user-select: text; }
+.mini-msg { margin-top: 8px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.mini-msg + .mini-next { margin: 10px 0 0; }
+
+.mini-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--ink-3) 50%, var(--ink-3) 58%, transparent 58%,
+      transparent 70%, var(--ink-3) 70%, var(--ink-3) 78%, transparent 78%);
+}
+
+/* "I don't know" */
+.mini-idk { border-style: dashed; color: var(--ink-2); }
+.mini-idk.chosen { border-style: solid; border-color: var(--ink-2); }

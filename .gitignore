@@ -1,0 +1,14 @@
+# Dependencies (reinstall with `npm install`)
+node_modules/
+
+# Built app (rebuild with `npm run package`; Study.exe is too large for GitHub)
+dist/
+
+# Local shortcut to the built app
+*.lnk
+
+# Logs / OS files
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

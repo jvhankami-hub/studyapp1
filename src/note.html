@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Note</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/500.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="note-window.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body class="note-window">
+  <div class="qn-head">
+    <span class="qn-title">Note</span>
+    <button class="qn-btn qn-pin" id="qn-pin" title="Keep on top of other apps">Pin</button>
+    <button class="qn-btn" id="qn-min" title="Minimize">–</button>
+    <button class="qn-btn" id="qn-close" title="Close">×</button>
+  </div>
+  <textarea class="qn-text" id="qn-text" spellcheck="false" placeholder="Write anything…"></textarea>
+  <script src="note-window.js"></script>
+</body>
+</html>

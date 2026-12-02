@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Study</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/600.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/400.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body>
+  <!-- Draggable title bar (native window buttons are drawn on the right by Windows) -->
+  <header class="titlebar">
+    <span class="titlebar-name">Study</span>
+  </header>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <ul class="nav">
+        <li><button class="nav-item is-active" data-view="today">Today</button></li>
+        <li><button class="nav-item" data-view="subjects">Subjects</button></li>
+        <li><button class="nav-item" data-view="import">Import</button></li>
+        <li><button class="nav-item" data-view="notes">Notes</button></li>
+        <li><button class="nav-item" data-view="cards">Flashcards</button></li>
+        <li><button class="nav-item" data-view="timer">Timer</button></li>
+        <li><button class="nav-item" data-view="calendar">Calendar</button></li>
+      </ul>
+
+      <div class="sidebar-foot">
+        <button class="nav-item" id="qn-toggle" title="Ctrl+Shift+N">Note</button>
+        <p class="save-status" id="save-status" hidden>Couldn't save changes. They'll be retried on your next edit.</p>
+        <div class="streak">
+          <span class="streak-num">0</span>
+          <span class="streak-label">day streak</span>
+        </div>
+        <button class="nav-item" data-view="settings">Settings</button>
+      </div>
+    </nav>
+
+    <!-- Main area -->
+    <main class="main">
+
+      <!-- TODAY -->
+      <section class="view is-active" data-view="today">
+        <div class="view-head">
+          <p class="eyebrow" id="today-date"></p>
+          <h1 id="greeting">Good morning</h1>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-value">0h 00m</span><span class="stat-label">Studied today</span></div>
+          <div class="stat"><span class="stat-value">0</span><span class="stat-label">Sessions</span></div>
+          <div class="stat"><span class="stat-value">0</span><span class="stat-label">Cards due</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Plan for today</h2>
+              <button class="btn-text">Add task</button>
+            </div>
+            <ul class="task-list">
+              <li class="task"><span class="check"></span><span>Read chapter 4</span><span class="tag">Biology</span></li>
+              <li class="task"><span class="check"></span><span>Problem set 2, questions 1–6</span><span class="tag">Calculus</span></li>
+              <li class="task"><span class="check"></span><span>Review vocab deck</span><span class="tag">Spanish</span></li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Coming up</h2></div>
+            <ul class="upcoming">
+              <li><span class="when">Mon</span><span>Biology quiz</span></li>
+              <li><span class="when">Thu</span><span>Calculus homework due</span></li>
+              <li><span class="when">Dec 12</span><span>History essay</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section class="view" data-view="subjects">
+        <div class="view-head row">
+          <h1>Subjects</h1>
+          <button class="btn" id="add-subject">New subject</button>
+        </div>
+        <div class="subject-grid" id="subject-grid"></div>
+        <p class="empty" id="subjects-empty" hidden>No subjects yet. Click “New subject” to add one.</p>
+      </section>
+
+      <!-- SUBJECT DETAIL (opened from Subjects) -->
+      <section class="view view-board" data-view="subject">
+        <div class="view-head">
+          <button class="back" id="subject-back">‹ Subjects</button>
+          <div class="row">
+            <input class="title-input" id="subject-name" type="text" spellcheck="false" />
+            <button class="btn-ghost btn-danger" id="subject-delete">Delete subject</button>
+          </div>
+          <div class="subject-meta">
+            <input class="meta-input" id="subject-year" type="text" spellcheck="false" placeholder="Academic year" />
+            <span class="meta-sep">·</span>
+            <input class="meta-input" id="subject-semester" type="text" spellcheck="false" placeholder="Semester" />
+          </div>
+        </div>
+        <div class="board" id="board"></div>
+      </section>
+
+      <!-- BLOCK PAGE (opened from a subject) -->
+      <section class="view" data-view="block">
+        <div class="view-head">
+          <button class="back" id="block-back">‹ Subject</button>
+          <div class="row">
+            <input class="title-input" id="block-name" type="text" spellcheck="false" />
+            <button class="btn" id="add-questions">Add questions</button>
+          </div>
+        </div>
+
+        <div class="resume-bar" id="resume-bar" hidden>
+          <span id="resume-text"></span>
+          <button class="btn btn-sm" id="resume-btn">Resume</button>
+          <button class="btn-ghost btn-sm" id="resume-discard">Discard</button>
+        </div>
+
+        <div class="study-modes">
+          <button class="mode-card" id="start-mc">
+            <h3>Multiple choice</h3>
+            <p>Pick the right answer out of four</p>
+          </button>
+          <button class="mode-card" id="start-sa">
+            <h3>Short answer</h3>
+            <p>Type the answer from memory, then compare</p>
+          </button>
+        </div>
+
+        <div class="q-head">
+          <h2 id="q-count">Questions</h2>
+          <label class="toggle"><input type="checkbox" id="shuffle-options" /> Shuffle answer order</label>
+        </div>
+        <ol class="q-list" id="q-list"></ol>
+        <p class="empty" id="q-empty">No questions yet. Click “Add questions” and paste them in.</p>
+      </section>
+
+      <!-- IMPORT QUESTIONS -->
+      <section class="view view-import" data-view="import">
+        <div class="view-head row">
+          <div>
+            <h1>Import questions</h1>
+            <p class="subtle">Paste questions from ChatGPT. They're checked as you paste.</p>
+          </div>
+          <button class="btn-text" id="imp-copy-prompt">Copy ChatGPT prompt</button>
+        </div>
+
+        <div class="imp-dest">
+          <div class="field">
+            <label for="imp-year">Academic year</label>
+            <input class="input" id="imp-year" list="imp-years" spellcheck="false" placeholder="e.g. 2026–2027" />
+          </div>
+          <div class="field">
+            <label for="imp-sem">Semester</label>
+            <input class="input" id="imp-sem" list="imp-sems" spellcheck="false" placeholder="e.g. Semester 1" />
+          </div>
+          <div class="field">
+            <label for="imp-course">Course</label>
+            <select class="input" id="imp-course"></select>
+            <input class="input" id="imp-course-new" spellcheck="false" placeholder="New course name" hidden />
+          </div>
+          <div class="field">
+            <label for="imp-chapter">Chapter</label>
+            <select class="input" id="imp-chapter"></select>
+            <input class="input" id="imp-chapter-new" spellcheck="false" placeholder="New chapter name" hidden />
+          </div>
+          <div class="field">
+            <label for="imp-topic">Topic <em>optional</em></label>
+            <input class="input" id="imp-topic" spellcheck="false" placeholder="e.g. Epidermis" />
+          </div>
+          <datalist id="imp-years"></datalist>
+          <datalist id="imp-sems"></datalist>
+        </div>
+
+        <div class="imp-body">
+          <div class="imp-paste">
+            <div class="imp-toolbar">
+              <span class="imp-counter" id="imp-counter">No questions yet</span>
+              <div class="imp-tools">
+                <button class="btn-ghost btn-sm" id="imp-paste">Paste from clipboard</button>
+                <button class="btn-ghost btn-sm" id="imp-clear">Clear text</button>
+              </div>
+            </div>
+            <textarea class="paste-box" id="imp-text" spellcheck="false" placeholder="1. Which cell produces keratin?
+A) Melanocyte
+B) Keratinocyte
+C) Merkel cell
+D) Dendritic cell
+Answer: B
+Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
+          </div>
+
+          <div class="imp-preview">
+            <div class="imp-preview-head">
+              <div class="imp-filters" id="imp-filters"></div>
+            </div>
+            <div class="imp-listbox" id="imp-listbox">
+              <input class="imp-search" id="imp-search" type="text" spellcheck="false" placeholder="Search questions, options, explanations" />
+              <div class="imp-list" id="imp-list"></div>
+            </div>
+            <p class="imp-empty" id="imp-empty">Parsed questions will appear here.</p>
+          </div>
+        </div>
+
+        <div class="imp-footer">
+          <div class="imp-result" id="imp-result"></div>
+          <button class="btn btn-lg" id="imp-import" disabled>Import questions</button>
+        </div>
+      </section>
+
+      <!-- STUDY SESSION -->
+      <section class="view view-study" data-view="study">
+        <div class="study-top">
+          <button class="back" id="study-exit">‹ End session</button>
+          <span class="study-progress" id="study-progress"></span>
+          <button class="btn-ghost btn-sm study-popout" id="study-popout" title="Open a small window that floats over other apps">Pop out</button>
+        </div>
+        <div class="progress-bar"><span id="progress-fill"></span></div>
+        <div class="study-stage" id="study-stage"></div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view view-split" data-view="notes">
+        <aside class="list-pane">
+          <div class="list-pane-head">
+            <h1>Notes</h1>
+            <button class="btn-text">New</button>
+          </div>
+          <input class="search" type="text" placeholder="Search notes" />
+          <ul class="note-list">
+            <li class="note-item is-active"><strong>Cell respiration</strong><span>Biology · Nov 25</span></li>
+            <li class="note-item"><strong>Limits and continuity</strong><span>Calculus · Nov 22</span></li>
+            <li class="note-item"><strong>Preterite vs imperfect</strong><span>Spanish · Nov 20</span></li>
+          </ul>
+        </aside>
+        <div class="editor-pane">
+          <p class="eyebrow">Biology</p>
+          <h1 class="editor-title">Cell respiration</h1>
+          <div class="editor-body">
+            <p class="placeholder">Start writing…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FLASHCARDS -->
+      <section class="view" data-view="cards">
+        <div class="view-head row">
+          <h1>Flashcards</h1>
+          <button class="btn">New deck</button>
+        </div>
+        <ul class="deck-list">
+          <li class="deck"><div><h3>Spanish verbs</h3><p>Spanish · 40 cards</p></div><span class="due">12 due</span><button class="btn-ghost">Study</button></li>
+          <li class="deck"><div><h3>Organelles</h3><p>Biology · 24 cards</p></div><span class="due">5 due</span><button class="btn-ghost">Study</button></li>
+          <li class="deck"><div><h3>Derivative rules</h3><p>Calculus · 15 cards</p></div><span class="due muted">0 due</span><button class="btn-ghost">Study</button></li>
+        </ul>
+      </section>
+
+      <!-- TIMER -->
+      <section class="view view-center" data-view="timer">
+        <div class="timer">
+          <div class="timer-modes">
+            <button class="mode is-active">Focus</button>
+            <button class="mode">Short break</button>
+            <button class="mode">Long break</button>
+          </div>
+          <div class="timer-display">25:00</div>
+          <p class="timer-sub">Session 1 of 4</p>
+          <div class="timer-actions">
+            <button class="btn btn-lg">Start</button>
+            <button class="btn-ghost">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" data-view="calendar">
+        <div class="view-head row">
+          <h1 id="cal-title">Calendar</h1>
+          <div class="cal-nav">
+            <button class="btn-ghost" aria-label="Previous month">‹</button>
+            <button class="btn-ghost" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" data-view="settings">
+        <div class="view-head"><h1>Settings</h1></div>
+        <div class="settings">
+          <div class="setting"><div><h3>Name</h3><p>Used for the greeting on Today</p></div><input class="input" type="text" placeholder="Your name" /></div>
+          <div class="setting"><div><h3>Focus length</h3><p>Minutes per focus session</p></div><input class="input input-sm" type="number" value="25" /></div>
+          <div class="setting"><div><h3>Daily goal</h3><p>Hours of study per day</p></div><input class="input input-sm" type="number" value="3" /></div>
+          <div class="setting">
+            <div><h3>Appearance</h3><p>Light or dark mode</p></div>
+            <div class="segmented" id="theme-toggle">
+              <button class="mode" data-theme="light">Light</button>
+              <button class="mode" data-theme="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="settings-title">Spaced repetition</h2>
+        <div class="settings" id="srs-settings">
+          <div class="setting">
+            <div><h3>Repeat missed questions</h3><p>Missed questions come back later in the same quiz</p></div>
+            <input type="checkbox" class="switch" id="srs-enabled" />
+          </div>
+          <div class="setting srs-dep">
+            <div><h3>Repeat by</h3><p>Count questions in between, or wait a set time</p></div>
+            <div class="segmented" id="srs-mode">
+              <button class="mode" data-mode="questions">Questions</button>
+              <button class="mode" data-mode="time">Time</button>
+            </div>
+          </div>
+          <div class="setting srs-dep">
+            <div><h3>Default interval</h3><p>Used when you press Enter, or when repeating automatically</p></div>
+            <div class="inline-input"><input class="input input-sm" type="number" min="1" max="500" id="srs-default" /><span id="srs-unit">questions</span></div>
+          </div>
+          <div class="setting srs-dep">
+            <div><h3>Repeat automatically</h3><p>Don't ask after each wrong answer; use the default interval</p></div>
+            <input type="checkbox" class="switch" id="srs-auto" />
+          </div>
+          <div class="setting srs-dep">
+            <div><h3>Mastery</h3><p>Correct answers in a row before a missed question stops coming back</p></div>
+            <div class="inline-input"><input class="input input-sm" type="number" min="1" max="10" id="srs-mastery" /><span>in a row</span></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="renderer.js"></script>
+  <script src="subjects.js"></script>
+  <script src="blocks.js"></script>
+  <script src="importer.js"></script>
+  <script src="note.js"></script>
+</body>
+</html>

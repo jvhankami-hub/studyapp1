@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Quiz</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/400.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="quiz-mini.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body class="mini-body">
+  <div class="mini" id="mini">
+    <div class="mini-head">
+      <span class="mini-progress" id="mini-progress"></span>
+      <button class="mini-btn" id="mini-bg" title="Toggle background">Bg</button>
+      <button class="mini-btn" id="mini-pin" title="Keep on top of other apps">Pin</button>
+      <button class="mini-btn" id="mini-min" title="Minimize">–</button>
+      <button class="mini-btn" id="mini-close" title="Close">×</button>
+    </div>
+    <div class="mini-body-inner" id="mini-content"></div>
+    <div class="mini-grip" id="mini-grip" title="Resize"></div>
+  </div>
+  <script src="quiz-mini.js"></script>
+</body>
+</html>

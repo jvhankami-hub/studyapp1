@@ -1,0 +1,45 @@
+/* Floating note window (src/note.html). Uses the colour tokens from styles.css. */
+body.note-window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+
+.qn-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag; /* drag the window by its top bar */
+}
+.qn-title { flex: 1; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.qn-btn {
+  -webkit-app-region: no-drag;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink-3);
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.qn-btn:hover { background: var(--hover); color: var(--ink); }
+.qn-pin { font-size: 11.5px; }
+.qn-pin.is-on { color: var(--accent); background: var(--accent-soft); }
+
+.qn-text {
+  flex: 1;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  user-select: text;
+}

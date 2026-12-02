@@ -1,0 +1,21 @@
+{
+  "name": "studying-app",
+  "version": "0.1.0",
+  "description": "Personal study desk",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/parser.test.js && node test/storage.test.js",
+    "test:e2e": "node test/run-e2e.js",
+    "package": "electron-packager . Study --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist --ignore=^/test"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.5.0"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0"
+  }
+}
