@@ -62,4 +62,25 @@ test('only the newest 14 daily snapshots are kept', () => {
   assert.ok(!snaps.includes('subjects-2026-01-01.json'));
 });
 
+test('named stores (events) use their own file and backups, separate from subjects', () => {
+  const dir = tmpDir();
+  const subjects = createStore(dir);
+  const events = createStore(dir, 'events');
+  subjects.save('["s1"]');
+  events.save('["e1"]');
+  events.save('["e2"]');
+  assert.equal(subjects.load(), '["s1"]');
+  assert.equal(events.load(), '["e2"]');
+  assert.ok(fs.existsSync(path.join(dir, 'events.json.bak')));
+  assert.ok(fs.readdirSync(path.join(dir, 'backups')).some((f) => /^events-\d{4}-\d{2}-\d{2}\.json$/.test(f)));
+  // Pruning events snapshots never touches subjects snapshots.
+  for (let d = 1; d <= 20; d++) fs.writeFileSync(path.join(dir, 'backups', `subjects-2026-01-${String(d).padStart(2, '0')}.json`), '[]');
+  for (let d = 1; d <= 20; d++) fs.writeFileSync(path.join(dir, 'backups', `events-2025-01-${String(d).padStart(2, '0')}.json`), '[]');
+  fs.rmSync(path.join(dir, 'backups', `events-${new Date().toISOString().slice(0, 10)}.json`));
+  events.save('["e3"]');
+  const snaps = fs.readdirSync(path.join(dir, 'backups'));
+  assert.equal(snaps.filter((f) => f.startsWith('subjects-')).length, 20);
+  assert.equal(snaps.filter((f) => f.startsWith('events-')).length, 14);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

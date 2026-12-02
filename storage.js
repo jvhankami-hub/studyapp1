@@ -1,8 +1,9 @@
-// File-based storage for all study data (courses, chapters, questions, progress).
+// File-based storage for study data. One store per file name:
+// "subjects" (courses, chapters, questions, progress) and "events" (calendar).
 //
-// <dir>/subjects.json          current data
-// <dir>/subjects.json.bak      the version before the last save
-// <dir>/backups/subjects-YYYY-MM-DD.json   one snapshot per day, last 14 kept
+// <dir>/<name>.json          current data
+// <dir>/<name>.json.bak      the version before the last save
+// <dir>/backups/<name>-YYYY-MM-DD.json   one snapshot per day, last 14 kept
 //
 // Writes go to a temp file first and are then renamed into place, so a crash
 // mid-write can never leave a half-written subjects.json behind.
@@ -12,8 +13,8 @@ const path = require('path');
 
 const KEEP_DAILY = 14;
 
-function createStore(dir) {
-  const file = path.join(dir, 'subjects.json');
+function createStore(dir, name = 'subjects') {
+  const file = path.join(dir, `${name}.json`);
   const bak = file + '.bak';
   const tmp = file + '.tmp';
   const backups = path.join(dir, 'backups');
@@ -55,10 +56,11 @@ function createStore(dir) {
   // The first save of each day keeps a copy of how things looked before it.
   function dailySnapshot() {
     const day = new Date().toISOString().slice(0, 10);
-    const snap = path.join(backups, `subjects-${day}.json`);
+    const snap = path.join(backups, `${name}-${day}.json`);
     if (fs.existsSync(snap)) return;
     fs.copyFileSync(file, snap);
-    const old = fs.readdirSync(backups).filter((f) => /^subjects-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    const pattern = new RegExp(`^${name}-\\d{4}-\\d{2}-\\d{2}\\.json$`);
+    const old = fs.readdirSync(backups).filter((f) => pattern.test(f)).sort();
     old.slice(0, Math.max(0, old.length - KEEP_DAILY)).forEach((f) => fs.unlinkSync(path.join(backups, f)));
   }
 

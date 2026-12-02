@@ -499,14 +499,20 @@ h3 { font-size: 14px; font-weight: 500; }
   background: var(--surface);
 }
 .cal-day {
-  min-height: 92px;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  cursor: pointer;
+  transition: background 0.12s;
   padding: 8px 10px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
 .cal-day.other { color: var(--ink-3); background: var(--bg); }
-.cal-day.today span {
+.cal-day.today .cal-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -516,6 +522,71 @@ h3 { font-size: 14px; font-weight: 500; }
   background: var(--ink);
   color: var(--bg);
 }
+
+/* Event colours by type, so exams always stand out. */
+.type-exam { --type: var(--bad); }
+.type-assignment { --type: var(--warn); }
+.type-study { --type: var(--accent); }
+.type-other { --type: var(--ink-3); }
+
+.cal-num { align-self: flex-start; margin-bottom: 2px; }
+.cal-day:hover { background: var(--hover); }
+.cal-day.other:hover { background: var(--hover); }
+.cal-day.past:not(.today) .cal-event { opacity: 0.6; }
+.cal-event {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  width: 100%;
+  padding: 2px 6px;
+  border-left: 3px solid var(--type);
+  border-radius: 3px;
+  background: var(--hover);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--ink);
+  overflow: hidden;
+}
+.cal-event:hover { background: var(--accent-soft); }
+.cal-event.type-exam { font-weight: 500; }
+.cal-event-time { font-family: var(--mono); font-size: 11px; color: var(--ink-3); flex-shrink: 0; }
+.cal-event-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-more { align-self: flex-start; font-size: 11.5px; color: var(--ink-3); padding: 0 6px; }
+.cal-more:hover { color: var(--ink); text-decoration: underline; }
+.cal-hint { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+
+.cal-dialog {
+  width: min(460px, calc(100vw - 48px));
+  margin: auto;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+}
+.cal-dialog::backdrop { background: rgba(20, 19, 17, 0.35); }
+.cal-dialog h2 { font-size: 17px; font-weight: 500; margin-bottom: 16px; }
+.cal-dialog form { display: flex; flex-direction: column; gap: 14px; }
+.cal-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cal-field > span { font-size: 12px; color: var(--ink-2); }
+.cal-field em { font-style: normal; color: var(--ink-3); }
+.cal-field .input { width: 100%; user-select: text; }
+.cal-field textarea.input { resize: vertical; min-height: 64px; line-height: 1.5; }
+.cal-field .segmented { align-self: flex-start; }
+.cal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cal-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cal-actions .spacer { flex: 1; }
+.btn-danger.armed { color: var(--bad); border-color: var(--bad); }
+
+.upcoming-item { cursor: pointer; align-items: baseline; }
+.upcoming-item:hover .upcoming-title { color: var(--accent); }
+.upcoming-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 10px; border-left: 3px solid var(--type); }
+.upcoming-title { font-size: 14px; }
+.upcoming-meta { font-size: 12px; color: var(--ink-3); }
+.upcoming-empty { font-size: 13px; color: var(--ink-3); padding: 6px 0; }
+.when { width: 72px; }
 
 /* ---------- Settings ---------- */
 .settings {

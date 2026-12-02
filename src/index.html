@@ -71,12 +71,12 @@
           </div>
 
           <div class="panel">
-            <div class="panel-head"><h2>Coming up</h2></div>
-            <ul class="upcoming">
-              <li><span class="when">Mon</span><span>Biology quiz</span></li>
-              <li><span class="when">Thu</span><span>Calculus homework due</span></li>
-              <li><span class="when">Dec 12</span><span>History essay</span></li>
-            </ul>
+            <div class="panel-head">
+              <h2>Coming up</h2>
+              <button class="btn-text" id="upcoming-add">Add event</button>
+            </div>
+            <ul class="upcoming" id="upcoming"></ul>
+            <p class="upcoming-empty" id="upcoming-empty" hidden>Nothing coming up. Add exams and due dates in Calendar.</p>
           </div>
         </div>
       </section>
@@ -288,14 +288,60 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
         <div class="view-head row">
           <h1 id="cal-title">Calendar</h1>
           <div class="cal-nav">
-            <button class="btn-ghost" aria-label="Previous month">‹</button>
-            <button class="btn-ghost" aria-label="Next month">›</button>
+            <button class="btn-ghost" id="cal-today">Today</button>
+            <button class="btn-ghost" id="cal-prev" aria-label="Previous month">‹</button>
+            <button class="btn-ghost" id="cal-next" aria-label="Next month">›</button>
+            <button class="btn" id="cal-add">Add event</button>
           </div>
         </div>
         <div class="cal-weekdays">
           <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
+        <p class="cal-hint">Click a day to add an event · click an event to edit it</p>
+
+        <dialog class="cal-dialog" id="cal-dialog">
+          <form method="dialog" id="cal-form">
+            <h2 id="cal-dialog-title">New event</h2>
+            <label class="cal-field">
+              <span>Title</span>
+              <input class="input" id="ev-title" type="text" required placeholder="e.g. Biology final exam" />
+            </label>
+            <div class="cal-row">
+              <label class="cal-field">
+                <span>Date</span>
+                <input class="input" id="ev-date" type="date" required />
+              </label>
+              <label class="cal-field">
+                <span>Time <em>(optional)</em></span>
+                <input class="input" id="ev-time" type="time" />
+              </label>
+            </div>
+            <div class="cal-field">
+              <span>Type</span>
+              <div class="segmented" id="ev-type">
+                <button type="button" class="mode" data-type="exam">Exam</button>
+                <button type="button" class="mode" data-type="assignment">Assignment</button>
+                <button type="button" class="mode" data-type="study">Study</button>
+                <button type="button" class="mode" data-type="other">Other</button>
+              </div>
+            </div>
+            <label class="cal-field">
+              <span>Subject <em>(optional)</em></span>
+              <select class="input" id="ev-subject"></select>
+            </label>
+            <label class="cal-field">
+              <span>Notes <em>(optional)</em></span>
+              <textarea class="input" id="ev-notes" rows="3" placeholder="Chapters covered, room, what to bring…"></textarea>
+            </label>
+            <div class="cal-actions">
+              <button type="button" class="btn-ghost btn-danger" id="ev-delete">Delete</button>
+              <span class="spacer"></span>
+              <button type="button" class="btn-ghost" id="ev-cancel">Cancel</button>
+              <button type="submit" class="btn" id="ev-save">Save</button>
+            </div>
+          </form>
+        </dialog>
       </section>
 
       <!-- SETTINGS -->
@@ -349,6 +395,7 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
   <script src="renderer.js"></script>
   <script src="subjects.js"></script>
   <script src="blocks.js"></script>
+  <script src="calendar.js"></script>
   <script src="importer.js"></script>
   <script src="note.js"></script>
 </body>

@@ -8,8 +8,8 @@ const THEMES = {
   dark: { bg: '#1c1b19', symbol: '#d8d4cc' },
 };
 
-let store = null;
-const getStore = () => (store ??= createStore(path.join(app.getPath('userData'), 'data')));
+const stores = {};
+const getStore = (name = 'subjects') => (stores[name] ??= createStore(path.join(app.getPath('userData'), 'data'), name));
 let mainWin = null;
 let lastTheme = 'light';
 
@@ -28,18 +28,19 @@ ipcMain.on('set-theme', (event, name) => {
 ipcMain.handle('copy-text', (_event, text) => clipboard.writeText(String(text)));
 ipcMain.handle('read-clipboard', () => clipboard.readText());
 
-ipcMain.on('data-load', (event) => {
+function loadData(name) {
   try {
-    event.returnValue = getStore().load();
+    return getStore(name).load();
   } catch (err) {
     console.error('Load failed:', err);
-    event.returnValue = null;
+    return null;
   }
-});
+}
+ipcMain.on('data-load', (event) => { event.returnValue = loadData('subjects'); });
 
-function saveData(json) {
+function saveData(json, name) {
   try {
-    getStore().save(json);
+    getStore(name).save(json);
     return true;
   } catch (err) {
     console.error('Save failed:', err);
@@ -48,6 +49,11 @@ function saveData(json) {
 }
 ipcMain.handle('data-save', (_event, json) => saveData(json));
 ipcMain.on('data-save-sync', (event, json) => { event.returnValue = saveData(json); });
+
+// Calendar events: same storage, separate file (events.json).
+ipcMain.on('events-load', (event) => { event.returnValue = loadData('events'); });
+ipcMain.handle('events-save', (_event, json) => saveData(json, 'events'));
+ipcMain.on('events-save-sync', (event, json) => { event.returnValue = saveData(json, 'events'); });
 
 // ---------- Main window ----------
 

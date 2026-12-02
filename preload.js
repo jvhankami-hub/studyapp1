@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('studyApp', {
   loadData: () => ipcRenderer.sendSync('data-load'),
   saveData: (json) => ipcRenderer.invoke('data-save', json),
   saveDataSync: (json) => ipcRenderer.sendSync('data-save-sync', json),
+  loadEvents: () => ipcRenderer.sendSync('events-load'),
+  saveEvents: (json) => ipcRenderer.invoke('events-save', json),
+  saveEventsSync: (json) => ipcRenderer.sendSync('events-save-sync', json),
 
   // Floating windows ('note', 'quiz') — used from the main window
   toggleFloat: (name) => ipcRenderer.send('float-toggle', name),
