@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, screen, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { createStore } = require('./storage');
@@ -50,12 +50,35 @@ function saveData(json, name) {
 ipcMain.handle('data-save', (_event, json) => saveData(json));
 ipcMain.on('data-save-sync', (event, json) => { event.returnValue = saveData(json); });
 
+// Other sections (notes, flashcards, tasks, nutrition, ...): one file each, same safety
+// (atomic writes, .bak, daily snapshots). Only these names are allowed.
+const DOC_STORES = new Set(['notes', 'cards', 'tasks', 'food', 'activity', 'habits', 'profile', 'journal']);
+const okStore = (name) => DOC_STORES.has(name);
+ipcMain.on('store-load', (event, name) => { event.returnValue = okStore(name) ? loadData(name) : null; });
+ipcMain.handle('store-save', (_event, name, json) => okStore(name) && saveData(json, name));
+ipcMain.on('store-save-sync', (event, name, json) => { event.returnValue = okStore(name) && saveData(json, name); });
+
 // Calendar events: same storage, separate file (events.json).
 ipcMain.on('events-load', (event) => { event.returnValue = loadData('events'); });
 ipcMain.handle('events-save', (_event, json) => saveData(json, 'events'));
 ipcMain.on('events-save-sync', (event, json) => { event.returnValue = saveData(json, 'events'); });
 
 // ---------- Main window ----------
+
+const EXTERNAL_LINK_ORIGINS = new Set([
+  'https://docs.cdp.coinbase.com',
+  'https://www.coinbase.com',
+  'https://www.tradingview.com',
+  'https://tradingview.github.io',
+]);
+function isAllowedExternalUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && EXTERNAL_LINK_ORIGINS.has(u.origin);
+  } catch {
+    return false;
+  }
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -75,9 +98,19 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      backgroundThrottling: false, // keep the timer alarm on time while minimized
     },
   });
 
+  // Links (e.g. in the Trading page) open in the browser, but only for known sites.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAllowedExternalUrl(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  // Never let the app (or the trading frame) navigate away from its own files.
+  win.webContents.on('will-frame-navigate', (e) => {
+    if (!e.url.startsWith('file://')) e.preventDefault();
+  });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
   win.once('ready-to-show', () => win.show());
   mainWin = win;
@@ -99,6 +132,7 @@ const sendToMain = (channel, ...args) => {
 const FLOATS = {
   note: { file: 'note.html', width: 320, height: 280, transparent: false },
   quiz: { file: 'quiz-mini.html', width: 380, height: 360, transparent: true },
+  timer: { file: 'timer-mini.html', width: 240, height: 150, transparent: true, minWidth: 170, minHeight: 110, title: 'Timer' },
 };
 const floats = {}; // name -> BrowserWindow
 
@@ -137,13 +171,13 @@ function openFloat(name) {
     width, height,
     x: onScreen ? s.x : area.x + area.width - width - 24,
     y: onScreen ? s.y : area.y + area.height - height - 24,
-    minWidth: 220,
-    minHeight: 140,
+    minWidth: cfg.minWidth || 220,
+    minHeight: cfg.minHeight || 140,
     frame: false,
     transparent: cfg.transparent,
     hasShadow: !cfg.transparent,
     backgroundColor: cfg.transparent ? '#00000000' : lastTheme === 'dark' ? THEMES.dark.bg : '#fbfaf7',
-    title: name === 'note' ? 'Note' : 'Quiz',
+    title: cfg.title || (name === 'note' ? 'Note' : 'Quiz'),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

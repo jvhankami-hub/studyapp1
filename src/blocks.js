@@ -204,6 +204,7 @@ function startSession(mode, questions) {
   const pool = mode === 'mc' ? questions.filter(isMC) : questions;
   if (!pool.length) return;
   session = newSession(mode, shuffleQuestionsToggle.checked ? shuffle(pool) : pool.slice());
+  Activity.session();
   showView('study', 'subjects');
   renderStep();
 }
@@ -337,6 +338,7 @@ function record(q, correct, { noSchedule = false } = {}) {
   q.mastered = q.streak >= srs.mastery;
   q.attempts = [...(q.attempts || []), { t: Date.now(), ok: correct, mode: session.mode, review: !first }].slice(-MAX_ATTEMPTS_KEPT);
   saveSubjects();
+  Activity.answer(correct);
 
   let note = null;
   if (noSchedule) delete session.pending[q.id];

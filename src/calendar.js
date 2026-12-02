@@ -299,4 +299,7 @@ document.querySelectorAll('.nav-item[data-view="calendar"], .nav-item[data-view=
   b.addEventListener('click', refreshCalendar));
 
 refreshCalendar();
+
+// Read-only access for reminders (dashboard.js).
+window.Calendar = { events: () => events.slice() };
 })();

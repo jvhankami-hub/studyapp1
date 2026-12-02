@@ -147,6 +147,25 @@ function bindNameInput(input, getObj, fallback, onChange) {
 const grid = document.getElementById('subject-grid');
 const emptyMsg = document.getElementById('subjects-empty');
 
+// Study progress for a list of questions. "Learned" = answered right the last time.
+function progressOf(questions) {
+  let learned = 0, tried = 0, right = 0, wrong = 0;
+  questions.forEach((q) => {
+    if (q.right || q.wrong) tried++;
+    if ((q.streak || 0) > 0 || q.mastered) learned++;
+    right += q.right || 0;
+    wrong += q.wrong || 0;
+  });
+  return { total: questions.length, learned, tried, accuracy: right + wrong ? Math.round((right / (right + wrong)) * 100) : 0 };
+}
+function progressBar(p) {
+  const bar = el('div', 'learn-bar');
+  const fill = el('span');
+  fill.style.width = `${p.total ? (p.learned / p.total) * 100 : 0}%`;
+  bar.append(fill);
+  return bar;
+}
+
 function renderGrid() {
   grid.innerHTML = '';
   emptyMsg.hidden = subjects.length > 0;
@@ -167,7 +186,11 @@ function renderGrid() {
     });
 
     const meta = [s.year, s.semester, `${n} ${n === 1 ? 'block' : 'blocks'}`].filter(Boolean).join(' · ');
+    const p = progressOf(s.blocks.flatMap((b) => b.questions));
     card.append(swatch, el('h3', null, s.name), el('p', null, meta), del);
+    if (p.total) {
+      card.append(el('p', 'subject-progress', `${p.learned} of ${p.total} questions learned${p.tried ? ` · ${p.accuracy}% right` : ''}`), progressBar(p));
+    }
     card.addEventListener('click', () => openSubject(s.id));
     grid.appendChild(card);
   });
@@ -251,9 +274,11 @@ function renderBlock(blk, { isNew = false } = {}) {
   });
 
   const n = blk.questions.length;
-  const meta = el('p', 'block-meta', `${n} ${n === 1 ? 'question' : 'questions'}`);
+  const p = progressOf(blk.questions);
+  const meta = el('p', 'block-meta', [`${n} ${n === 1 ? 'question' : 'questions'}`, p.tried ? `${p.learned} learned` : '', p.tried ? `${p.accuracy}% right` : ''].filter(Boolean).join(' · '));
 
   block.append(name, del, meta);
+  if (n) block.append(progressBar(p));
   // Clicking the card opens the block; clicking the name renames it instead.
   name.addEventListener('click', (e) => e.stopPropagation());
   block.addEventListener('click', () => openBlock(blk.id));
@@ -278,5 +303,8 @@ function renderBoard() {
   });
   board.appendChild(add);
 }
+
+// Keep progress on the cards current when coming back to Subjects from the sidebar.
+document.querySelectorAll('.nav-item[data-view="subjects"]').forEach((b) => b.addEventListener('click', renderGrid));
 
 renderGrid();

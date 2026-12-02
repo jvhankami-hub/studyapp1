@@ -481,6 +481,23 @@ h3 { font-size: 14px; font-weight: 500; }
 }
 .timer-sub { color: var(--ink-3); margin: 16px 0 36px; }
 .timer-actions { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.timer { width: min(560px, 100%); }
+.timer-display { font-variant-numeric: tabular-nums; }
+.clock-top { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 28px; }
+.clock-top #clock-popout { position: absolute; right: 0; }
+#clock-popout.is-on { color: var(--accent); }
+.clock-pane { animation: pop-in 0.25s var(--ease); }
+.clock-pane[hidden], .timer-custom[hidden] { display: none; }
+.timer-bar { width: 60%; height: 3px; margin: 22px auto 0; border-radius: 3px; background: var(--line); overflow: hidden; }
+.timer-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s linear; }
+.timer-custom { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 18px; color: var(--ink-3); font-size: 13px; }
+.timer-custom .input { width: 72px; text-align: center; }
+#sw-pane .timer-actions { margin-top: 44px; }
+.laps { list-style: none; margin: 28px auto 0; padding: 0; width: min(360px, 100%); max-height: 220px; overflow-y: auto; font-family: var(--mono); font-size: 13px; }
+.laps li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.laps li:first-child { color: var(--ink); }
+.lap-split { color: var(--ink-3); }
+.nav-clock { float: right; font-family: var(--mono); font-size: 11.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 /* ---------- Calendar ---------- */
 .cal-nav { display: flex; gap: 6px; }
@@ -1046,3 +1063,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   border-radius: 4px;
   text-shadow: none;
 }
+
+/* ---------- Trading (embedded Co-Atlas Analyzer) ---------- */
+.view-trading { padding: 0; overflow: hidden; background: var(--bg); }
+.view-trading iframe { display: block; width: 100%; height: 100%; border: 0; }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Timer</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/400.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="quiz-mini.css" />
+  <link rel="stylesheet" href="timer-mini.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body class="mini-body">
+  <div class="mini" id="mini">
+    <div class="mini-head">
+      <button class="mini-btn tm-mode" id="tm-mode" title="Switch between timer and stopwatch"></button>
+      <span class="mini-progress" id="tm-label"></span>
+      <button class="mini-btn" id="mini-bg" title="Toggle background">Bg</button>
+      <button class="mini-btn" id="mini-pin" title="Keep on top of other apps">Pin</button>
+      <button class="mini-btn" id="mini-min" title="Minimize">–</button>
+      <button class="mini-btn" id="mini-close" title="Close">×</button>
+    </div>
+    <div class="tm-body">
+      <div class="tm-display" id="tm-display">25:00</div>
+      <div class="tm-bar"><span id="tm-bar"></span></div>
+      <div class="tm-actions">
+        <button class="tm-btn tm-main" id="tm-start">Start</button>
+        <button class="tm-btn" id="tm-second">Reset</button>
+      </div>
+    </div>
+    <div class="mini-grip" id="mini-grip" title="Resize"></div>
+  </div>
+  <script src="clock.js"></script>
+  <script src="timer-mini.js"></script>
+</body>
+</html>

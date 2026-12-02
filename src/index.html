@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.exchange.coinbase.com" />
   <title>Study</title>
   <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/400.css" />
   <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/500.css" />
   <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans/600.css" />
   <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-mono/400.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="sections.css" />
   <script src="theme-init.js"></script>
 </head>
 <body>
@@ -20,18 +21,24 @@
   <div class="shell">
     <!-- Sidebar -->
     <nav class="sidebar">
+      <button class="nav-search" id="search-open" title="Search everything (Ctrl+K)"><span>Search</span><span class="kbd">Ctrl K</span></button>
       <ul class="nav">
+        <li class="nav-indicator" aria-hidden="true"></li>
         <li><button class="nav-item is-active" data-view="today">Today</button></li>
+        <li class="nav-label">Study</li>
         <li><button class="nav-item" data-view="subjects">Subjects</button></li>
         <li><button class="nav-item" data-view="import">Import</button></li>
         <li><button class="nav-item" data-view="notes">Notes</button></li>
         <li><button class="nav-item" data-view="cards">Flashcards</button></li>
-        <li><button class="nav-item" data-view="timer">Timer</button></li>
+        <li><button class="nav-item" data-view="timer">Timer <span class="nav-clock" id="nav-clock"></span></button></li>
+        <li class="nav-label">Life</li>
         <li><button class="nav-item" data-view="calendar">Calendar</button></li>
+        <li><button class="nav-item" data-view="nutrition">Nutrition</button></li>
+        <li class="nav-label">Markets</li>
+        <li><button class="nav-item" data-view="trading">Trading</button></li>
       </ul>
 
       <div class="sidebar-foot">
-        <button class="nav-item" id="qn-toggle" title="Ctrl+Shift+N">Note</button>
         <p class="save-status" id="save-status" hidden>Couldn't save changes. They'll be retried on your next edit.</p>
         <div class="streak">
           <span class="streak-num">0</span>
@@ -51,23 +58,29 @@
           <h1 id="greeting">Good morning</h1>
         </div>
 
-        <div class="stats">
-          <div class="stat"><span class="stat-value">0h 00m</span><span class="stat-label">Studied today</span></div>
-          <div class="stat"><span class="stat-value">0</span><span class="stat-label">Sessions</span></div>
-          <div class="stat"><span class="stat-value">0</span><span class="stat-label">Cards due</span></div>
+        <div class="stats stats-4">
+          <div class="stat">
+            <span class="stat-value" id="st-time">0m</span>
+            <span class="stat-label" id="st-time-label">Studied today</span>
+            <div class="stat-bar"><span id="st-goal-bar"></span></div>
+          </div>
+          <div class="stat"><span class="stat-value" id="st-sessions">0</span><span class="stat-label">Sessions</span></div>
+          <div class="stat"><span class="stat-value" id="st-questions">0</span><span class="stat-label" id="st-questions-label">Questions answered</span></div>
+          <button class="stat stat-btn" id="st-cards" title="Review due flashcards"><span class="stat-value" id="st-due">0</span><span class="stat-label">Cards due</span></button>
         </div>
 
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head">
               <h2>Plan for today</h2>
-              <button class="btn-text">Add task</button>
+              <span class="panel-meta" id="task-count"></span>
             </div>
-            <ul class="task-list">
-              <li class="task"><span class="check"></span><span>Read chapter 4</span><span class="tag">Biology</span></li>
-              <li class="task"><span class="check"></span><span>Problem set 2, questions 1–6</span><span class="tag">Calculus</span></li>
-              <li class="task"><span class="check"></span><span>Review vocab deck</span><span class="tag">Spanish</span></li>
-            </ul>
+            <form class="task-add" id="task-form" autocomplete="off">
+              <input class="task-input" id="task-input" type="text" placeholder="Add a task and press Enter" spellcheck="false" maxlength="200" />
+              <select class="note-subject" id="task-subject"></select>
+            </form>
+            <ul class="task-list" id="task-list"></ul>
+            <p class="upcoming-empty" id="task-empty" hidden>Nothing planned yet.</p>
           </div>
 
           <div class="panel">
@@ -78,6 +91,30 @@
             <ul class="upcoming" id="upcoming"></ul>
             <p class="upcoming-empty" id="upcoming-empty" hidden>Nothing coming up. Add exams and due dates in Calendar.</p>
           </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Habits</h2>
+              <button class="btn-text" id="habit-manage">Edit</button>
+            </div>
+            <ul class="habit-list" id="habit-list"></ul>
+            <form class="task-add habit-add" id="habit-form" autocomplete="off" hidden>
+              <input class="task-input" id="habit-input" type="text" placeholder="New habit, e.g. Drink 2L water" maxlength="80" />
+            </form>
+            <p class="upcoming-empty" id="habit-empty" hidden>No habits yet. Click Add to start tracking one.</p>
+          </div>
+
+          <button class="panel panel-link" id="today-food" data-go="nutrition">
+            <div class="panel-head"><h2>Nutrition</h2><span class="panel-meta">Open ›</span></div>
+            <div class="mini-macros" id="today-macros"></div>
+          </button>
+
+          <button class="panel panel-link" id="today-market" data-go="trading">
+            <div class="panel-head"><h2>Markets</h2><span class="panel-meta" id="market-meta">Open ›</span></div>
+            <ul class="market-list" id="market-list"></ul>
+          </button>
         </div>
       </section>
 
@@ -235,50 +272,304 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
         <aside class="list-pane">
           <div class="list-pane-head">
             <h1>Notes</h1>
-            <button class="btn-text">New</button>
+            <div class="row-gap">
+              <button class="btn-ghost btn-sm" id="qn-toggle" title="Open a small note that floats over other apps (Ctrl+Shift+N)">Pop-up note</button>
+              <button class="btn-text" id="note-new" title="Ctrl+N">New</button>
+            </div>
           </div>
-          <input class="search" type="text" placeholder="Search notes" />
-          <ul class="note-list">
-            <li class="note-item is-active"><strong>Cell respiration</strong><span>Biology · Nov 25</span></li>
-            <li class="note-item"><strong>Limits and continuity</strong><span>Calculus · Nov 22</span></li>
-            <li class="note-item"><strong>Preterite vs imperfect</strong><span>Spanish · Nov 20</span></li>
-          </ul>
+          <input class="search" type="search" id="note-search" placeholder="Search notes" spellcheck="false" />
+          <select class="note-filter" id="note-filter"></select>
+          <ul class="note-list" id="note-list"></ul>
+          <p class="note-list-empty" id="note-list-empty" hidden></p>
         </aside>
-        <div class="editor-pane">
-          <p class="eyebrow">Biology</p>
-          <h1 class="editor-title">Cell respiration</h1>
-          <div class="editor-body">
-            <p class="placeholder">Start writing…</p>
+        <div class="editor-pane" id="note-editor" hidden>
+          <div class="editor-bar">
+            <select class="note-subject" id="note-subject"></select>
+            <span class="editor-meta" id="note-meta"></span>
+            <button class="btn-ghost btn-sm" id="note-pin">Pin</button>
+            <button class="btn-ghost btn-sm btn-danger" id="note-delete">Delete</button>
           </div>
+          <input class="editor-title title-input" id="note-title" type="text" placeholder="Untitled" spellcheck="false" />
+          <textarea class="editor-body editor-text" id="note-body" placeholder="Start writing…"></textarea>
+        </div>
+        <div class="editor-pane editor-empty" id="note-none">
+          <p>No note selected.</p>
+          <button class="btn" id="note-new-2">New note</button>
         </div>
       </section>
 
       <!-- FLASHCARDS -->
       <section class="view" data-view="cards">
-        <div class="view-head row">
-          <h1>Flashcards</h1>
-          <button class="btn">New deck</button>
+        <!-- Deck list -->
+        <div class="fc-pane" id="fc-decks">
+          <div class="view-head row">
+            <div>
+              <h1>Flashcards</h1>
+              <p class="view-sub" id="fc-summary"></p>
+            </div>
+            <div class="row-gap">
+              <button class="btn-ghost" id="fc-study-all">Study all due</button>
+              <button class="btn" id="fc-new-deck">New deck</button>
+            </div>
+          </div>
+          <ul class="deck-list" id="fc-deck-list"></ul>
+          <p class="empty" id="fc-empty" hidden>No decks yet. Make one with “New deck”, then add cards or turn a chapter’s questions into cards.</p>
         </div>
-        <ul class="deck-list">
-          <li class="deck"><div><h3>Spanish verbs</h3><p>Spanish · 40 cards</p></div><span class="due">12 due</span><button class="btn-ghost">Study</button></li>
-          <li class="deck"><div><h3>Organelles</h3><p>Biology · 24 cards</p></div><span class="due">5 due</span><button class="btn-ghost">Study</button></li>
-          <li class="deck"><div><h3>Derivative rules</h3><p>Calculus · 15 cards</p></div><span class="due muted">0 due</span><button class="btn-ghost">Study</button></li>
-        </ul>
+
+        <!-- One deck -->
+        <div class="fc-pane" id="fc-deck" hidden>
+          <div class="view-head">
+            <button class="back" id="fc-back">‹ Flashcards</button>
+            <div class="row">
+              <input class="title-input" id="fc-deck-name" type="text" spellcheck="false" placeholder="Deck name" />
+              <button class="btn" id="fc-study">Study</button>
+              <button class="btn-ghost btn-danger" id="fc-deck-delete">Delete deck</button>
+            </div>
+            <div class="fc-deck-meta">
+              <select class="note-subject" id="fc-deck-subject"></select>
+              <span class="meta-sep">·</span>
+              <span id="fc-deck-stats"></span>
+            </div>
+          </div>
+
+          <div class="fc-add panel">
+            <div class="fc-tabs segmented" id="fc-add-mode">
+              <button class="mode is-active" data-mode="one">Add a card</button>
+              <button class="mode" data-mode="bulk">Paste many</button>
+              <button class="mode" data-mode="chapter">From a chapter</button>
+            </div>
+            <div class="fc-add-body" data-mode="one">
+              <div class="fc-sides">
+                <textarea class="input" id="fc-front" rows="3" placeholder="Front (question or term)"></textarea>
+                <textarea class="input" id="fc-back" rows="3" placeholder="Back (answer)"></textarea>
+              </div>
+              <div class="fc-add-foot"><span class="hint">Ctrl+Enter to add</span><button class="btn btn-sm" id="fc-add">Add card</button></div>
+            </div>
+            <div class="fc-add-body" data-mode="bulk" hidden>
+              <textarea class="input fc-bulk" id="fc-bulk" rows="6" placeholder="One card per line: front | back   (a tab or “ - ” also works)"></textarea>
+              <div class="fc-add-foot"><span class="hint" id="fc-bulk-hint">0 cards found</span><button class="btn btn-sm" id="fc-bulk-add" disabled>Add cards</button></div>
+            </div>
+            <div class="fc-add-body" data-mode="chapter" hidden>
+              <p class="hint">Each question becomes a card: the question on the front, the correct answer and explanation on the back. Questions already in this deck are skipped.</p>
+              <div class="fc-add-foot"><select class="input" id="fc-chapter"></select><button class="btn btn-sm" id="fc-chapter-add" disabled>Make cards</button></div>
+            </div>
+            <p class="fc-flash" id="fc-flash"></p>
+          </div>
+
+          <div class="q-head">
+            <h2 id="fc-card-count">Cards</h2>
+            <input class="search fc-card-search" type="search" id="fc-card-search" placeholder="Search cards" />
+          </div>
+          <ul class="fc-cards" id="fc-cards"></ul>
+        </div>
+
+        <!-- Review -->
+        <div class="fc-pane fc-review" id="fc-review" hidden>
+          <div class="study-top">
+            <button class="back" id="fc-review-exit">‹ Done</button>
+            <span class="study-progress" id="fc-review-progress"></span>
+          </div>
+          <div class="progress-bar"><span id="fc-review-fill"></span></div>
+          <div class="fc-stage" id="fc-stage"></div>
+        </div>
+      </section>
+
+      <!-- NUTRITION -->
+      <section class="view" data-view="nutrition">
+        <div class="view-head row">
+          <div>
+            <p class="eyebrow" id="nu-date-sub">Today</p>
+            <h1 id="nu-date">Nutrition</h1>
+          </div>
+          <div class="cal-nav">
+            <button class="btn-ghost" id="nu-today">Today</button>
+            <button class="btn-ghost" id="nu-prev" aria-label="Previous day">‹</button>
+            <button class="btn-ghost" id="nu-next" aria-label="Next day">›</button>
+            <button class="btn-ghost" id="nu-targets-btn">Targets</button>
+          </div>
+        </div>
+
+        <div class="panel nu-targets" id="nu-targets" hidden>
+          <div class="panel-head"><h2>Daily targets</h2><span class="panel-meta">Calories fill in from macros if you leave them at 0</span></div>
+          <div class="nu-target-row">
+            <label class="field"><span>Calories</span><input class="input" type="number" min="0" max="10000" id="nu-t-kcal" /></label>
+            <label class="field"><span>Protein (g)</span><input class="input" type="number" min="0" max="1000" id="nu-t-protein" /></label>
+            <label class="field"><span>Carbs (g)</span><input class="input" type="number" min="0" max="1500" id="nu-t-carbs" /></label>
+            <label class="field"><span>Fat (g)</span><input class="input" type="number" min="0" max="600" id="nu-t-fat" /></label>
+          </div>
+        </div>
+
+        <div class="nu-top">
+          <div class="panel nu-summary">
+            <div class="nu-ring" id="nu-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="nu-ring-track" cx="60" cy="60" r="52" />
+                <circle class="nu-ring-fill" id="nu-ring-fill" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="nu-ring-text">
+                <span class="nu-ring-num" id="nu-kcal-left">0</span>
+                <span class="nu-ring-label" id="nu-kcal-label">kcal left</span>
+              </div>
+            </div>
+            <div class="nu-macros">
+              <p class="nu-kcal-line" id="nu-kcal-line"></p>
+              <div class="nu-macro" data-m="protein"></div>
+              <div class="nu-macro" data-m="carbs"></div>
+              <div class="nu-macro" data-m="fat"></div>
+            </div>
+          </div>
+
+          <form class="panel nu-add" id="nu-form" autocomplete="off">
+            <div class="panel-head"><h2 id="nu-form-title">Log food</h2><button type="button" class="btn-text" id="nu-cancel-edit" hidden>Cancel edit</button></div>
+            <div class="nu-add-row">
+              <select class="input nu-meal" id="nu-meal">
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
+              <input class="input nu-name" id="nu-name" list="nu-foods" placeholder="Food, e.g. Greek yogurt 200g" maxlength="80" required />
+              <datalist id="nu-foods"></datalist>
+            </div>
+            <div class="nu-add-row nu-nums">
+              <label class="field"><span>Calories</span><input class="input" type="number" min="0" max="5000" step="any" id="nu-kcal" placeholder="auto" /></label>
+              <label class="field"><span>Protein g</span><input class="input" type="number" min="0" max="500" step="any" id="nu-protein" placeholder="0" /></label>
+              <label class="field"><span>Carbs g</span><input class="input" type="number" min="0" max="1000" step="any" id="nu-carbs" placeholder="0" /></label>
+              <label class="field"><span>Fat g</span><input class="input" type="number" min="0" max="500" step="any" id="nu-fat" placeholder="0" /></label>
+              <button class="btn" id="nu-submit">Add</button>
+            </div>
+            <p class="hint" id="nu-hint">Pick a food you've logged before to fill in its numbers. Calories are worked out from macros if left empty.</p>
+            <div class="nu-recent" id="nu-recent"></div>
+          </form>
+        </div>
+
+        <div class="grid-2 nu-bottom">
+          <div class="panel">
+            <div class="panel-head"><h2>Meals</h2><span class="panel-meta" id="nu-count"></span></div>
+            <div id="nu-meals"></div>
+            <p class="upcoming-empty" id="nu-empty">Nothing logged for this day.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Last 7 days</h2><span class="panel-meta" id="nu-week-avg"></span></div>
+            <div class="nu-week" id="nu-week"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRADING (Co-Atlas Analyzer, see src/trading/README.md) -->
+      <section class="view view-trading" data-view="trading">
+        <div class="tr-bar">
+          <div class="segmented" id="tr-tabs">
+            <button class="mode is-active" data-tab="analyzer">Analyzer</button>
+            <button class="mode" data-tab="journal">Journal</button>
+          </div>
+          <span class="tr-note" id="tr-note">Live data from Coinbase · paper trading only · no exchange connection</span>
+        </div>
+        <div class="tr-pane tr-analyzer" data-tab="analyzer">
+          <iframe id="trading-frame" title="Co-Atlas Analyzer"></iframe>
+        </div>
+        <div class="tr-pane tr-journal" data-tab="journal" hidden>
+          <div class="tr-stats" id="tr-stats"></div>
+
+          <div class="tr-grid">
+            <form class="panel tr-form" id="tr-form" autocomplete="off">
+              <div class="panel-head"><h2 id="tr-form-title">Log a trade</h2><button type="button" class="btn-text" id="tr-cancel" hidden>Cancel edit</button></div>
+              <div class="tr-row">
+                <label class="field"><span>Market</span>
+                  <select class="input" id="tr-symbol"><option>BTC-USD</option><option>SOL-USD</option></select>
+                </label>
+                <label class="field"><span>Side</span>
+                  <select class="input" id="tr-side"><option value="long">Long</option><option value="short">Short</option></select>
+                </label>
+                <label class="field"><span>Account</span>
+                  <select class="input" id="tr-account"><option value="paper">Paper</option><option value="real">Real</option></select>
+                </label>
+                <label class="field"><span>Date</span><input class="input" type="date" id="tr-date" required /></label>
+              </div>
+              <div class="tr-row">
+                <label class="field"><span>Entry price</span><input class="input" type="number" step="any" min="0" id="tr-entry" required /></label>
+                <label class="field"><span>Stop</span><input class="input" type="number" step="any" min="0" id="tr-stop" placeholder="optional" /></label>
+                <label class="field"><span>Exit price</span><input class="input" type="number" step="any" min="0" id="tr-exit" placeholder="open" /></label>
+                <label class="field"><span>Size (coins)</span><input class="input" type="number" step="any" min="0" id="tr-size" required /></label>
+                <label class="field"><span>Fees ($)</span><input class="input" type="number" step="any" min="0" id="tr-fees" placeholder="0" /></label>
+              </div>
+              <div class="tr-row">
+                <label class="field tr-grow"><span>Setup / notes</span><input class="input" type="text" id="tr-notes" maxlength="200" placeholder="Why you took it, what you learned" /></label>
+                <button class="btn" id="tr-submit">Add trade</button>
+              </div>
+            </form>
+
+            <div class="panel tr-calc">
+              <div class="panel-head"><h2>Position size</h2><span class="panel-meta">Risk calculator</span></div>
+              <div class="tr-row">
+                <label class="field"><span>Account ($)</span><input class="input" type="number" step="any" min="0" id="pc-account" /></label>
+                <label class="field"><span>Risk %</span><input class="input" type="number" step="any" min="0" max="100" id="pc-risk" /></label>
+              </div>
+              <div class="tr-row">
+                <label class="field"><span>Entry</span><input class="input" type="number" step="any" min="0" id="pc-entry" /></label>
+                <label class="field"><span>Stop</span><input class="input" type="number" step="any" min="0" id="pc-stop" /></label>
+                <label class="field"><span>Target</span><input class="input" type="number" step="any" min="0" id="pc-target" placeholder="optional" /></label>
+              </div>
+              <div class="pc-out" id="pc-out"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Trades</h2>
+              <div class="segmented" id="tr-filter">
+                <button class="mode is-active" data-f="all">All</button>
+                <button class="mode" data-f="paper">Paper</button>
+                <button class="mode" data-f="real">Real</button>
+                <button class="mode" data-f="open">Open</button>
+              </div>
+            </div>
+            <table class="tr-table">
+              <thead><tr><th>Date</th><th>Market</th><th>Side</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Size</th><th class="num">P&amp;L</th><th class="num">R</th><th>Notes</th><th></th></tr></thead>
+              <tbody id="tr-rows"></tbody>
+            </table>
+            <p class="upcoming-empty" id="tr-empty">No trades logged yet.</p>
+          </div>
+        </div>
       </section>
 
       <!-- TIMER -->
       <section class="view view-center" data-view="timer">
         <div class="timer">
-          <div class="timer-modes">
-            <button class="mode is-active">Focus</button>
-            <button class="mode">Short break</button>
-            <button class="mode">Long break</button>
+          <div class="clock-top">
+            <div class="segmented" id="clock-mode">
+              <button class="mode" data-mode="timer">Timer</button>
+              <button class="mode" data-mode="stopwatch">Stopwatch</button>
+            </div>
+            <button class="btn-ghost btn-sm" id="clock-popout" title="Open a small timer that floats over other apps">Pop out</button>
           </div>
-          <div class="timer-display">25:00</div>
-          <p class="timer-sub">Session 1 of 4</p>
-          <div class="timer-actions">
-            <button class="btn btn-lg">Start</button>
-            <button class="btn-ghost">Reset</button>
+          <div class="clock-pane" id="timer-pane">
+            <div class="timer-modes" id="timer-presets">
+              <button class="mode" data-preset="focus">Focus</button>
+              <button class="mode" data-preset="short">Short break</button>
+              <button class="mode" data-preset="long">Long break</button>
+              <button class="mode" data-preset="custom">Custom</button>
+            </div>
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-bar"><span id="timer-bar"></span></div>
+            <div class="timer-custom" id="timer-custom-row" hidden>
+              <input class="input input-sm" type="number" min="1" max="600" id="timer-custom" /> <span>minutes</span>
+            </div>
+            <p class="timer-sub" id="timer-sub"></p>
+            <div class="timer-actions">
+              <button class="btn btn-lg" id="timer-start">Start</button>
+              <button class="btn-ghost" id="timer-plus">+1 min</button>
+              <button class="btn-ghost" id="timer-reset">Reset</button>
+            </div>
+          </div>
+          <div class="clock-pane" id="sw-pane" hidden>
+            <div class="timer-display" id="sw-display">00:00.00</div>
+            <div class="timer-actions">
+              <button class="btn btn-lg" id="sw-start">Start</button>
+              <button class="btn-ghost" id="sw-lap">Lap</button>
+              <button class="btn-ghost" id="sw-reset">Reset</button>
+            </div>
+            <ol class="laps" id="sw-laps"></ol>
           </div>
         </div>
       </section>
@@ -348,9 +639,8 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
       <section class="view" data-view="settings">
         <div class="view-head"><h1>Settings</h1></div>
         <div class="settings">
-          <div class="setting"><div><h3>Name</h3><p>Used for the greeting on Today</p></div><input class="input" type="text" placeholder="Your name" /></div>
-          <div class="setting"><div><h3>Focus length</h3><p>Minutes per focus session</p></div><input class="input input-sm" type="number" value="25" /></div>
-          <div class="setting"><div><h3>Daily goal</h3><p>Hours of study per day</p></div><input class="input input-sm" type="number" value="3" /></div>
+          <div class="setting"><div><h3>Name</h3><p>Used for the greeting on Today</p></div><input class="input" type="text" id="set-name" placeholder="Your name" maxlength="40" /></div>
+          <div class="setting"><div><h3>Daily goal</h3><p>Hours of study per day</p></div><input class="input input-sm" type="number" id="set-goal" min="0.5" max="16" step="0.5" value="3" /></div>
           <div class="setting">
             <div><h3>Appearance</h3><p>Light or dark mode</p></div>
             <div class="segmented" id="theme-toggle">
@@ -391,6 +681,14 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
     </main>
   </div>
 
+  <dialog class="palette" id="palette">
+    <input class="palette-input" id="palette-input" type="text" placeholder="Search notes, questions, cards, subjects, pages…" spellcheck="false" autocomplete="off" />
+    <ul class="palette-list" id="palette-list"></ul>
+    <p class="palette-foot"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></p>
+  </dialog>
+
+  <script src="store.js"></script>
+  <script src="activity.js"></script>
   <script src="parser.js"></script>
   <script src="renderer.js"></script>
   <script src="subjects.js"></script>
@@ -398,5 +696,15 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
   <script src="calendar.js"></script>
   <script src="importer.js"></script>
   <script src="note.js"></script>
+  <script src="clock.js"></script>
+  <script src="clock-ui.js"></script>
+  <script src="trading-host.js"></script>
+  <script src="notes.js"></script>
+  <script src="flashcards.js"></script>
+  <script src="today.js"></script>
+  <script src="habits.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="search.js"></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+/* Mini timer window. Builds on quiz-mini.css (.mini, .mini-head, .mini-btn, .mini-grip). */
+.mini-head { padding-left: 6px; }
+.tm-mode { font-size: 11px; }
+.mini-progress { padding-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.tm-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px 14px;
+}
+.tm-display {
+  font-family: var(--mono);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-shadow: var(--halo);
+  white-space: nowrap;
+}
+.mini.is-done .tm-display { color: var(--accent); }
+
+.tm-bar { width: 70%; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.tm-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s linear; }
+.mini.is-sw .tm-bar { visibility: hidden; }
+
+.tm-actions { display: flex; gap: 6px; }
+.tm-btn {
+  padding: 3px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface); /* buttons stay solid over a transparent window */
+  border: 1px solid var(--ink-3);
+  transition: border-color 0.15s var(--ease);
+}
+.tm-btn:hover { border-color: var(--ink); }
+.tm-main { min-width: 64px; }

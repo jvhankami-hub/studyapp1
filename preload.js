@@ -14,6 +14,10 @@ contextBridge.exposeInMainWorld('studyApp', {
   loadEvents: () => ipcRenderer.sendSync('events-load'),
   saveEvents: (json) => ipcRenderer.invoke('events-save', json),
   saveEventsSync: (json) => ipcRenderer.sendSync('events-save-sync', json),
+  // Named stores for the other sections (see DOC_STORES in main.js).
+  loadStore: (name) => ipcRenderer.sendSync('store-load', name),
+  saveStore: (name, json) => ipcRenderer.invoke('store-save', name, json),
+  saveStoreSync: (name, json) => ipcRenderer.sendSync('store-save-sync', name, json),
 
   // Floating windows ('note', 'quiz') — used from the main window
   toggleFloat: (name) => ipcRenderer.send('float-toggle', name),
