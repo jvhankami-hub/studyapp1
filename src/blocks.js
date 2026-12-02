@@ -25,6 +25,9 @@ const shuffleToggle = document.getElementById('shuffle-options');
 
 shuffleToggle.checked = localStorage.getItem('shuffleOptions') !== 'false';
 shuffleToggle.addEventListener('change', () => localStorage.setItem('shuffleOptions', String(shuffleToggle.checked)));
+const shuffleQuestionsToggle = document.getElementById('shuffle-questions');
+shuffleQuestionsToggle.checked = localStorage.getItem('shuffleQuestions') !== 'false';
+shuffleQuestionsToggle.addEventListener('change', () => localStorage.setItem('shuffleQuestions', String(shuffleQuestionsToggle.checked)));
 
 bindNameInput(blockName, currentBlock, 'Untitled');
 
@@ -200,7 +203,7 @@ function newSession(mode, queue) {
 function startSession(mode, questions) {
   const pool = mode === 'mc' ? questions.filter(isMC) : questions;
   if (!pool.length) return;
-  session = newSession(mode, shuffle(pool));
+  session = newSession(mode, shuffleQuestionsToggle.checked ? shuffle(pool) : pool.slice());
   showView('study', 'subjects');
   renderStep();
 }
@@ -467,7 +470,7 @@ function renderMC(q) {
   const feedback = el('div', 'feedback');
   const buttons = order.map((o, i) => {
     const b = el('button', 'option');
-    b.append(el('span', 'option-key', LETTERS[i]), el('span', null, o.text));
+    b.append(el('span', 'option-key', String(i + 1)), el('span', null, o.text));
     b.addEventListener('click', () => choose(i));
     opts.appendChild(b);
     return b;
@@ -704,7 +707,7 @@ function pushMini() {
     note,
     explanation: session.answered ? q.explanation : '',
     options: order.map((o, i) => ({
-      label: LETTERS[i],
+      label: String(i + 1),
       text: o.text,
       state: !session.answered ? '' : o.id === q.answerId ? 'right' : i === chosen ? 'wrong' : 'dim',
     })),

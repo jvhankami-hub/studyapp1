@@ -12,3 +12,6 @@ dist/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Local shortcut to the built Mac app
+Study.app
