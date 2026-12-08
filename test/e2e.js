@@ -122,8 +122,8 @@ async function phase1({ text, expected }) {
   out.srsCameBackAfter3 = session.queue[session.index] === missedQ && !between.includes(missedQ.id);
   out.srsReviewLabel = document.querySelector('.study-card .eyebrow .repeat-tag')?.textContent;
   clickOption(true); // 1 of 2 in a row
-  out.srsNoteAfter1 = document.querySelector('.srs-note')?.textContent;
-  out.srsRescheduled = session.queue.slice(session.index + 1).includes(missedQ);
+  out.srsAsksAfterRight = document.querySelectorAll(".srs .chip").length === 3;
+  out.srsNextDropsIt = !session.queue.slice(session.index + 1).includes(missedQ);
   document.querySelector('.feedback .btn').click();
   await wait(10);
   out.srsBankUnchanged = chapter.questions.length === bankSize;

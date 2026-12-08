@@ -1,5 +1,5 @@
 // Flashcards: decks, cards, bulk paste, cards from chapter questions, and spaced-repetition review.
-// Scheduling is a light SM-2: Again / Hard / Good / Easy set the next due day. Saved in cards.json.
+// Scheduling is a light SM-2: "After 3/5/10" repeats a card this session; Next sets its next due day. Saved in cards.json.
 const Flashcards = (() => {
   const store = Store.open('cards', { decks: [] });
   const decks = () => store.data.decks;
@@ -19,10 +19,10 @@ const Flashcards = (() => {
 
   // ---------- Scheduling ----------
   const RATINGS = [
-    { key: 'again', label: 'Again', k: '1' },
-    { key: 'hard', label: 'Hard', k: '2' },
-    { key: 'good', label: 'Good', k: '3' },
-    { key: 'easy', label: 'Easy', k: '4' },
+    { key: 'again', label: 'After 3 cards', k: '1', after: 3 },
+    { key: 'again', label: 'After 5 cards', k: '2', after: 5 },
+    { key: 'again', label: 'After 10 cards', k: '3', after: 10 },
+    { key: 'good', label: 'Next', k: 'Space' },
   ];
   function nextState(c, rating) {
     let { interval = 0, ease = 2.5, reps = 0, lapses = 0 } = c;
@@ -266,7 +266,7 @@ const Flashcards = (() => {
 
     if (!review.queue.length) {
       const box = el('div', 'fc-done entering');
-      box.append(el('h2', null, 'All caught up'), el('p', null, `${plural(review.done, 'card')} reviewed${review.again ? ` · ${review.again} marked Again` : ''}.`));
+      box.append(el('h2', null, 'All caught up'), el('p', null, `${plural(review.done, 'card')} reviewed${review.again ? ` · ${review.again} repeated` : ''}.`));
       const back = el('button', 'btn', 'Back to decks');
       back.addEventListener('click', endReview);
       box.append(back);
@@ -284,8 +284,8 @@ const Flashcards = (() => {
       const row = el('div', 'fc-ratings');
       RATINGS.forEach((r) => {
         const b = el('button', `fc-rate fc-${r.key}`);
-        b.append(el('span', 'fc-rate-label', r.label), el('span', 'fc-rate-when', intervalLabel(nextState(card, r.key).interval)), el('span', 'kbd', r.k));
-        b.addEventListener('click', () => rate(r.key));
+        b.append(el('span', 'fc-rate-label', r.label), el('span', 'fc-rate-when', r.after ? 'come back' : `back in ${intervalLabel(nextState(card, r.key).interval)}`), el('span', 'kbd', r.k));
+        b.addEventListener('click', () => rate(r));
         row.append(b);
       });
       stage.append(box, row);
@@ -299,14 +299,14 @@ const Flashcards = (() => {
   }
   function flip() { review.flipped = true; renderReview(); }
 
-  function rate(key) {
+  function rate({ key, after }) {
     const item = review.queue.shift();
     Object.assign(item.card, nextState(item.card, key), { last: Date.now() });
     save();
     Activity.card();
     if (key === 'again') {
       review.again++;
-      review.queue.splice(Math.min(3, review.queue.length), 0, item); // see it again in a few cards
+      review.queue.splice(Math.min(after, review.queue.length), 0, item);
     } else {
       review.done++;
     }
@@ -328,8 +328,8 @@ const Flashcards = (() => {
     if (!review.queue.length) { if (e.key === 'Enter') endReview(); return; }
     if (!review.flipped && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); flip(); return; }
     if (review.flipped) {
-      const r = RATINGS.find((x) => x.k === e.key) || (e.code === 'Space' || e.key === 'Enter' ? RATINGS[2] : null);
-      if (r) { e.preventDefault(); rate(r.key); }
+      const r = RATINGS.find((x) => x.k === e.key) || (e.code === 'Space' || e.key === 'Enter' ? RATINGS[3] : null);
+      if (r) { e.preventDefault(); rate(r); }
     }
   });
 

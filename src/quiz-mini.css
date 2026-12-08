@@ -83,7 +83,7 @@ html, body.mini-body { background: transparent !important; height: 100%; }
 .mini-option.wrong .mini-key { color: var(--bad); border-color: var(--bad); }
 .mini-option.dim > * { opacity: 0.5; } /* fade the text, not the box */
 
-.mini-feedback { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mini-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 .mini-verdict { font-size: 13px; font-weight: 600; }
 .mini-verdict.right { color: var(--good); }
 .mini-verdict.wrong { color: var(--bad); }
@@ -101,6 +101,7 @@ html, body.mini-body { background: transparent !important; height: 100%; }
 .mini-next:hover { opacity: 0.85; }
 .mini-expl { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-2); user-select: text; }
 .mini-msg { margin-top: 8px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.mini-feedback .mini-next ~ .mini-next { margin-left: -4px; }
 .mini-msg + .mini-next { margin: 10px 0 0; }
 
 .mini-grip {

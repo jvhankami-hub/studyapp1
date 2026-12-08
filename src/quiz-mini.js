@@ -43,6 +43,12 @@ function render() {
       const v = state.correct ? ['right', 'Correct'] : state.idk ? ['', 'Here’s the answer'] : ['wrong', 'Not quite'];
       f.append(el('span', 'mini-verdict ' + v[0], v[1]));
       if (state.note) f.append(el('span', 'mini-note', state.note));
+      if (state.canRepeat) [3, 5, 10].forEach((n) => {
+        const r = el('button', 'mini-next', `+${n}`);
+        r.title = `See this again after ${n} questions`;
+        r.addEventListener('click', () => act({ type: 'repeat', n }));
+        f.append(r);
+      });
       const next = el('button', 'mini-next', 'Next');
       next.addEventListener('click', () => act({ type: 'next' }));
       f.append(next);

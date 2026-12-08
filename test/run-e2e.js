@@ -46,8 +46,8 @@ assert.equal(p1.progress, 7);
 
 assert.ok(p1.srsCameBackAfter3, 'missed question returns exactly after 3 questions');
 assert.equal(p1.srsReviewLabel, 'Repeat', 'repeated question shows the red Repeat tag');
-assert.match(p1.srsNoteAfter1, /1 more in a row to master/);
-assert.ok(p1.srsRescheduled, 'not yet mastered → rescheduled');
+assert.ok(p1.srsAsksAfterRight, 'repeat options also offered after a right answer');
+assert.ok(p1.srsNextDropsIt, 'plain Next does not bring the question back');
 assert.ok(p1.srsBankUnchanged, 'no duplicate questions created in the bank');
 assert.deepEqual(p1.srsAttempts.slice(-2), ['wrong', 'right(review)'], 'each attempt tracked separately');
 assert.ok(p1.srsTimed, 'time-based scheduling');

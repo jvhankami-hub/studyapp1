@@ -341,7 +341,7 @@ function record(q, correct, { noSchedule = false } = {}) {
   Activity.answer(correct);
 
   let note = null;
-  if (noSchedule) delete session.pending[q.id];
+  if (noSchedule || manualRepeat()) delete session.pending[q.id];
   else if (srs.enabled) {
     if (!correct) {
       session.pending[q.id] = 0;
@@ -400,61 +400,59 @@ function eyebrowEl(review) {
 
 const explanationNode = (q) => (q.explanation ? el('p', 'explanation', q.explanation) : null);
 
-// What appears under a wrong answer: when should it come back?
-function afterWrong(q) {
-  const frag = document.createDocumentFragment();
-  if (!srs.enabled) { frag.append(nextButton()); return frag; }
-  const def = defaultChoice();
-  if (srs.auto) {
-    frag.append(el('p', 'srs-note', `Coming back ${choiceLabel(def)}.`), nextButton());
-    return frag;
-  }
+// Manual mode: after every answer, pick when the question comes back, or just press Next.
+const manualRepeat = () => srs.enabled && !srs.auto;
+function repeatAfter(q, c) { schedule(q, c); next(); }
 
+function repeatBox(q, more) {
   const box = el('div', 'srs');
-  box.append(el('p', 'sa-label', 'How many questions until this comes back?'));
-  const pick = (c) => { schedule(q, c); next(); };
+  box.append(el('p', 'sa-label', 'See this again after how many questions? Or just press Next.'));
   const chip = (c, label) => {
-    const b = el('button', 'chip' + (sameChoice(c, def) ? ' is-default' : ''), label);
-    b.addEventListener('click', () => pick(c));
+    const b = el('button', 'chip', label);
+    b.addEventListener('click', () => repeatAfter(q, c));
     return b;
   };
-
   const rowQ = el('div', 'srs-row');
-  [3, 5, 10, 20].forEach((n) => rowQ.append(chip({ kind: 'q', n }, `After ${n}`)));
-  if (def.kind === 'q' && ![3, 5, 10, 20].includes(def.n)) rowQ.append(chip(def, `After ${def.n}`));
-  const custom = el('button', 'chip', 'Custom');
-  custom.addEventListener('click', () => {
-    const input = el('input', 'input srs-custom');
-    input.type = 'number';
-    input.min = '1';
-    input.placeholder = '#';
-    input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter') return;
-      e.stopPropagation();
-      e.preventDefault();
-      const n = Math.round(Number(input.value));
-      if (n >= 1) pick({ kind: 'q', n });
+  [3, 5, 10].forEach((n) => rowQ.append(chip({ kind: 'q', n }, `After ${n}`)));
+  box.append(rowQ);
+  if (more) {
+    const custom = el('button', 'chip', 'Custom');
+    custom.addEventListener('click', () => {
+      const input = el('input', 'input srs-custom');
+      input.type = 'number';
+      input.min = '1';
+      input.placeholder = '#';
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.stopPropagation();
+        e.preventDefault();
+        const n = Math.round(Number(input.value));
+        if (n >= 1) repeatAfter(q, { kind: 'q', n });
+      });
+      custom.replaceWith(input);
+      input.focus();
     });
-    custom.replaceWith(input);
-    input.focus();
-  });
-  rowQ.append(custom, chip({ kind: 'end' }, 'At the end'));
+    rowQ.append(custom, chip({ kind: 'end' }, 'At the end'));
+    const rowT = el('div', 'srs-row');
+    rowT.append(el('span', 'srs-or', 'or in'));
+    [5, 10, 30].forEach((n) => rowT.append(chip({ kind: 'min', n }, `${n} min`)));
+    box.append(rowT);
+  }
+  return box;
+}
 
-  const rowT = el('div', 'srs-row');
-  rowT.append(el('span', 'srs-or', 'or in'));
-  [5, 10, 30].forEach((n) => rowT.append(chip({ kind: 'min', n }, `${n} min`)));
-  if (def.kind === 'min' && ![5, 10, 30].includes(def.n)) rowT.append(chip(def, `${def.n} min`));
-
-  box.append(rowQ, rowT);
-  const nb = nextButton();
-  nb.firstChild.textContent = `Next · back ${choiceLabel(def)}`;
-  frag.append(box, nb);
+function afterWrong(q) {
+  const frag = document.createDocumentFragment();
+  if (manualRepeat()) frag.append(repeatBox(q, true));
+  else if (srs.enabled) frag.append(el('p', 'srs-note', `Coming back ${choiceLabel(defaultChoice())}.`));
+  frag.append(nextButton());
   return frag;
 }
 
-function afterRight(note) {
+function afterRight(q, note) {
   const frag = document.createDocumentFragment();
   if (note) frag.append(el('p', 'srs-note', note));
+  if (manualRepeat()) frag.append(repeatBox(q, false));
   frag.append(nextButton());
   return frag;
 }
@@ -493,7 +491,7 @@ function renderMC(q) {
       chosen: i,
       correct,
       idk: dontKnow,
-      note: correct ? note : !dontKnow && srs.enabled ? `Back ${choiceLabel(defaultChoice())}` : null,
+      note: correct ? note : !dontKnow && srs.enabled && srs.auto ? `Back ${choiceLabel(defaultChoice())}` : null,
     });
     buttons.forEach((b, k) => {
       b.disabled = true;
@@ -507,7 +505,7 @@ function renderMC(q) {
     feedback.append(el('p', verdict[0], verdict[1]));
     const ex = explanationNode(q);
     if (ex) feedback.append(ex);
-    feedback.append(correct ? afterRight(note) : dontKnow ? nextButton() : afterWrong(q));
+    feedback.append(correct ? afterRight(q, note) : dontKnow && !manualRepeat() ? nextButton() : afterWrong(q));
     pushMini();
   }
 
@@ -564,7 +562,7 @@ function renderSA(q) {
     if (exact || !given) {
       const note = record(q, !!exact);
       feedback.prepend(el('p', exact ? 'verdict right' : 'verdict wrong', exact ? 'Correct' : 'Skipped'));
-      feedback.append(exact ? afterRight(note) : afterWrong(q));
+      feedback.append(exact ? afterRight(q, note) : afterWrong(q));
       return;
     }
 
@@ -581,7 +579,7 @@ function renderSA(q) {
       const note = record(q, ok);
       judge.remove();
       feedback.prepend(el('p', ok ? 'verdict right' : 'verdict wrong', ok ? 'Marked right' : 'Marked wrong'));
-      feedback.append(ok ? afterRight(note) : afterWrong(q));
+      feedback.append(ok ? afterRight(q, note) : afterWrong(q));
     };
     wrongBtn.addEventListener('click', () => decide(false));
     rightBtn.addEventListener('click', () => decide(true));
@@ -706,6 +704,7 @@ function pushMini() {
     answered: session.answered,
     correct,
     idk: !!idk,
+    canRepeat: session.answered && manualRepeat(),
     note,
     explanation: session.answered ? q.explanation : '',
     options: order.map((o, i) => ({
@@ -721,6 +720,7 @@ window.studyApp.onQuizAction((a) => {
   if (!session?.onKey) return;
   if (a.type === 'choose') session.onKey({ key: String(a.index + 1) });
   if (a.type === 'idk') session.onKey({ key: '?' });
+  if (a.type === 'repeat' && session.mc && session.answered && [3, 5, 10].includes(a.n)) repeatAfter(session.mc.q, { kind: 'q', n: a.n });
   if (a.type === 'next') session.onKey({ key: 'Enter' });
 });
 
