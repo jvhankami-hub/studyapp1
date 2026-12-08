@@ -12,12 +12,15 @@
 </head>
 <body class="note-window">
   <div class="qn-head">
-    <span class="qn-title">Note</span>
+    <span class="qn-title" id="qn-title">Note</span>
+    <button class="qn-btn qn-add" id="qn-add" title="Add another note beside this one">+</button>
+    <button class="qn-btn qn-attach" id="qn-attach" title="Put this note back into the main note window" hidden>Attach</button>
     <button class="qn-btn qn-pin" id="qn-pin" title="Keep on top of other apps">Pin</button>
     <button class="qn-btn" id="qn-min" title="Minimize">–</button>
     <button class="qn-btn" id="qn-close" title="Close">×</button>
   </div>
-  <textarea class="qn-text" id="qn-text" spellcheck="false" placeholder="Write anything…"></textarea>
+  <div class="qn-panels" id="qn-panels"></div>
+  <p class="qn-empty" id="qn-empty" hidden>All your notes are in their own windows. Press + to start another one here.</p>
   <script src="note-window.js"></script>
 </body>
 </html>

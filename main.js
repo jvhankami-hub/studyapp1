@@ -135,6 +135,9 @@ const FLOATS = {
   timer: { file: 'timer-mini.html', width: 240, height: 150, transparent: true, minWidth: 170, minHeight: 110, title: 'Timer' },
 };
 const floats = {}; // name -> BrowserWindow
+// Separated notes get their own window each: 'note-<id>' (same page, one note).
+const floatCfg = (name) => FLOATS[name] ||
+  (/^note-[\w-]{6,64}$/.test(name) ? { ...FLOATS.note, width: 280, height: 260, query: { id: name.slice(5) }, title: 'Note' } : null);
 
 const floatStateFile = (name) => path.join(app.getPath('userData'), `${name}-window.json`);
 function readFloatState(name) {
@@ -159,7 +162,8 @@ function openFloat(name) {
     w.focus();
     return;
   }
-  const cfg = FLOATS[name];
+  const cfg = floatCfg(name);
+  if (!cfg) return;
   const s = readFloatState(name);
   const area = screen.getPrimaryDisplay().workArea;
   const width = s.width || cfg.width, height = s.height || cfg.height;
@@ -169,7 +173,7 @@ function openFloat(name) {
 
   const win = new BrowserWindow({
     width, height,
-    x: onScreen ? s.x : area.x + area.width - width - 24,
+    x: onScreen ? s.x : defaultX(name, width, area),
     y: onScreen ? s.y : area.y + area.height - height - 24,
     minWidth: cfg.minWidth || 220,
     minHeight: cfg.minHeight || 140,
@@ -187,7 +191,7 @@ function openFloat(name) {
   });
   floats[name] = win;
   win.setAlwaysOnTop(s.onTop !== false, 'floating');
-  win.loadFile(path.join(__dirname, 'src', cfg.file));
+  win.loadFile(path.join(__dirname, 'src', cfg.file), cfg.query ? { query: cfg.query } : undefined);
   win.once('ready-to-show', () => win.show());
   win.on('moved', () => saveFloatState(name));
   win.on('resized', () => saveFloatState(name));
@@ -195,10 +199,21 @@ function openFloat(name) {
   sendToMain('float-open', name, true);
 }
 
+// New separated notes appear just left of the main note window instead of on top of it.
+function defaultX(name, width, area) {
+  const main = floats.note;
+  if (name.startsWith('note-') && main && !main.isDestroyed()) {
+    const count = Object.keys(floats).filter((k) => k.startsWith('note-')).length;
+    return Math.max(area.x, main.getBounds().x - (width + 12) * (count + 1));
+  }
+  return area.x + area.width - width - 24;
+}
+
 const toggleFloat = (name) => (floats[name] ? floats[name].close() : openFloat(name));
 
-ipcMain.on('float-toggle', (_e, name) => { if (FLOATS[name]) toggleFloat(name); });
-ipcMain.on('float-open', (_e, name) => { if (FLOATS[name]) openFloat(name); });
+ipcMain.on('float-toggle', (_e, name) => { if (floatCfg(name)) toggleFloat(name); });
+ipcMain.on('float-close-named', (_e, name) => { if (floatCfg(name) && floats[name]) floats[name].close(); });
+ipcMain.on('float-open', (_e, name) => { if (floatCfg(name)) openFloat(name); });
 ipcMain.on('float-minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
 ipcMain.on('float-close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 ipcMain.on('float-is-pinned', (e) => { e.returnValue = !!BrowserWindow.fromWebContents(e.sender)?.isAlwaysOnTop(); });

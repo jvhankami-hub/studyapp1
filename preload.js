@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('studyApp', {
   // Floating windows ('note', 'quiz') — used from the main window
   toggleFloat: (name) => ipcRenderer.send('float-toggle', name),
   openFloat: (name) => ipcRenderer.send('float-open', name),
+  closeFloat: (name) => ipcRenderer.send('float-close-named', name),
   onFloatOpen: (cb) => ipcRenderer.on('float-open', (_e, name, open) => cb(name, open)),
 
   // ...and from inside a floating window
