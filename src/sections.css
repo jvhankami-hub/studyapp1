@@ -318,3 +318,36 @@ button:not(:disabled):active { transform: translateY(0.5px); }
 .subject-progress { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
 .subject-progress + .learn-bar { margin-top: 6px; }
 .note-list:empty { display: none; }
+
+/* Flashcard decks grouped by class */
+.fc-groups { display: flex; flex-direction: column; gap: 22px; }
+.fc-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.fc-group-toggle { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; text-align: left; padding: 2px 0; }
+.fc-group-toggle h2 { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-group-meta { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.fc-caret { display: inline-block; width: 12px; color: var(--ink-3); transform: rotate(90deg); transition: transform 0.18s var(--ease); }
+.fc-group.is-collapsed .fc-caret { transform: rotate(0deg); }
+.fc-group.is-collapsed .deck-list { display: none; }
+.fc-group-head .due { margin-right: 4px; }
+
+/* Formatted card answers: lists and compare/contrast tables */
+.fc-rich { white-space: normal; }
+.fc-rich .fc-gap { height: 0.6em; }
+.fc-rich .fc-list { margin: 4px 0; padding-left: 1.3em; }
+.fc-rich .fc-list li { margin: 2px 0; }
+.fc-table { border-collapse: collapse; margin: 6px 0; font-size: 0.92em; width: 100%; }
+.fc-table th, .fc-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.fc-table th { font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--line) 35%, transparent); }
+
+/* Rounds */
+.fc-round-set { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); }
+.fc-round-set .input { width: 64px; padding: 4px 6px; }
+.study-top .fc-round-set + .study-progress { margin-left: 12px; }
+.fc-round-set + .fc-round-set { margin-left: 14px; }
+.fc-resume-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* Compare/contrast boxes, side by side */
+.fc-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0; }
+.fc-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.fc-box-title { font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.fc-box .fc-list { margin: 2px 0; }

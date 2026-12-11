@@ -312,7 +312,7 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
               <button class="btn" id="fc-new-deck">New deck</button>
             </div>
           </div>
-          <ul class="deck-list" id="fc-deck-list"></ul>
+          <div class="fc-groups" id="fc-deck-list"></div>
           <p class="empty" id="fc-empty" hidden>No decks yet. Make one with “New deck”, then add cards or turn a chapter’s questions into cards.</p>
         </div>
 
@@ -346,8 +346,8 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
               <div class="fc-add-foot"><span class="hint">Ctrl+Enter to add</span><button class="btn btn-sm" id="fc-add">Add card</button></div>
             </div>
             <div class="fc-add-body" data-mode="bulk" hidden>
-              <textarea class="input fc-bulk" id="fc-bulk" rows="6" placeholder="One card per line: front | back   (a tab or “ - ” also works)"></textarea>
-              <div class="fc-add-foot"><span class="hint" id="fc-bulk-hint">0 cards found</span><button class="btn btn-sm" id="fc-bulk-add" disabled>Add cards</button></div>
+              <textarea class="input fc-bulk" id="fc-bulk" rows="6" placeholder="Paste ChatGPT's Q: / A: reply here (lists and tables work), or one card per line: front | back"></textarea>
+              <div class="fc-add-foot"><span class="hint" id="fc-bulk-hint">0 cards found</span><button class="btn-ghost btn-sm" id="fc-copy-prompt" title="Copy a prompt that makes ChatGPT format your questions as cards">Copy ChatGPT prompt</button><button class="btn btn-sm" id="fc-bulk-add" disabled>Add cards</button></div>
             </div>
             <div class="fc-add-body" data-mode="chapter" hidden>
               <p class="hint">Each question becomes a card: the question on the front, the correct answer and explanation on the back. Questions already in this deck are skipped.</p>
@@ -367,6 +367,8 @@ Explanation: Keratinocytes produce keratin to protect the skin."></textarea>
         <div class="fc-pane fc-review" id="fc-review" hidden>
           <div class="study-top">
             <button class="back" id="fc-review-exit">‹ Done</button>
+            <label class="fc-round-set" title="Mix the order of the cards"><input type="checkbox" id="fc-shuffle"> Shuffle</label>
+            <label class="fc-round-set" title="How many cards per round (0 = all at once)">Per round <input class="input" id="fc-round-size" type="number" min="0" step="1"></label>
             <span class="study-progress" id="fc-review-progress"></span>
           </div>
           <div class="progress-bar"><span id="fc-review-fill"></span></div>
